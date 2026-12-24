@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1350" width="100%" height="100%">
+  <style>
+    /* Same glyph for every corner index; only position and rotation change.
+       Percentages are relative to the SVG view-box. Each copy is anchored by
+       its own outer corner, 70 user units away from the card edges, and the
+       whole glyph is 10% smaller. */
+    .gemini-corner {
+      transform-box: view-box;
+      transform-origin: 0 0;
+      scale: 0.1935 0.2205;
+      font-family: 'Playfair Display', 'Times New Roman', serif;
+      font-weight: 500;
+      font-variant-numeric: lining-nums;
+      font-size: 500px;
+      translate: 24.0244% 16.7691%;
+    }
+
+    .gemini-corner--top-right {
+      translate: 75.9756% 16.7691%;
+    }
+
+    .gemini-corner--bottom-left {
+      translate: 24.0244% 85.0828%;
+      rotate: 180deg;
+    }
+
+    .gemini-corner--bottom-right {
+      translate: 75.9756% 85.0828%;
+      rotate: 180deg;
+    }
+
+    /* The two central numerals: same vector, bigger scale, centered horizontally;
+       the bottom one is the top one rotated 180° about the divider. */
+    .gemini-center {
+      transform-box: view-box;
+      transform-origin: 0 0;
+      scale: 1.08 0.99;
+      font-family: 'Playfair Display', 'Times New Roman', serif;
+      font-weight: 500;
+      font-variant-numeric: lining-nums;
+      font-size: 528px;
+      translate: 50% 34.9185%;
+    }
+
+    .gemini-center--bottom {
+      translate: 50% 66.9333%;
+      rotate: 180deg;
+    }
+    svg {
+      color: rgb(220, 6, 6);
+    }
+  </style>
+  <defs>
+    
+    <radialGradient id="cardSurface" cx="50%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="#FAF6EC" />
+      <stop offset="82%" stop-color="#F6F1E5" />
+      <stop offset="96%" stop-color="#EDE6D6" />
+      <stop offset="100%" stop-color="#DFD6C3" />
+    </radialGradient>
+
+    
+    <linearGradient id="bevelEdge" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.85" />
+      <stop offset="50%" stop-color="#E6DEC8" stop-opacity="0.35" />
+      <stop offset="100%" stop-color="#B9AE96" stop-opacity="0.7" />
+    </linearGradient>
+
+    
+    <filter id="cardShadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#6E6553" flood-opacity="0.18" />
+    </filter>
+
+    
+    <!-- Shared numeral rendered as text: one value drives all six uses -->
+    <g id="numeral-20-centered">
+      <text class="numeral-value" x="0" y="0" dy="-0.06em" text-anchor="middle" dominant-baseline="central" fill="currentColor">20</text>
+    </g>
+  </defs>
+
+  
+  <rect x="115" y="120" width="770" height="1135" rx="88" ry="88" fill="url(#cardSurface)" stroke="#B6AB94" stroke-width="3.5" filter="url(#cardShadow)" />
+
+  
+  <rect x="119" y="124" width="762" height="1127" rx="84" ry="84" fill="none" stroke="url(#bevelEdge)" stroke-width="5" />
+
+  
+  <rect x="126" y="131" width="748" height="1113" rx="78" ry="78" fill="none" stroke="#E5DEC9" stroke-width="1.5" />
+
+  
+  <use class="gemini-corner" href="#numeral-20-centered" />
+
+  
+  <use class="gemini-corner gemini-corner--top-right" href="#numeral-20-centered" />
+
+  
+  <use class="gemini-center" href="#numeral-20-centered" />
+
+  
+  <rect x="174" y="681.5" width="652" height="12" fill="#DC0606" />
+
+  
+  <use class="gemini-center gemini-center--bottom" href="#numeral-20-centered" />
+
+  
+  <use class="gemini-corner gemini-corner--bottom-left" href="#numeral-20-centered" />
+
+  
+  <use class="gemini-corner gemini-corner--bottom-right" href="#numeral-20-centered" />
+</svg>

@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Prévia das cartas — Gemini × GPT</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --ink: #e6060a;
+        color-scheme: dark;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        height: 100%;
+      }
+
+      body {
+        margin: 0;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: 1fr;
+        gap: clamp(1.5rem, 4vw, 4rem);
+        padding: clamp(4.5rem, 9vh, 5.5rem) clamp(1.5rem, 4vmin, 4rem)
+          clamp(1.5rem, 4vmin, 4rem);
+        background: radial-gradient(circle at 50% 30%, #2a2a2e 0%, #121214 70%);
+        color: #e7e3da;
+        font: 500 0.9rem/1.3 system-ui, -apple-system, 'Segoe UI', sans-serif;
+        overflow: hidden;
+        user-select: none;
+      }
+
+      figure {
+        margin: 0;
+        min-width: 0;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.75rem;
+      }
+
+      figure .frame {
+        flex: 1 1 auto;
+        width: 100%;
+        min-height: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      figure .card {
+        width: 100%;
+        height: 100%;
+        color: var(--ink);
+        transition: color 160ms ease;
+      }
+
+      figure .card svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+        color: inherit;
+        filter: drop-shadow(0 12px 32px rgb(0 0 0 / 0.55));
+      }
+
+      figcaption {
+        font-size: 0.72rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        opacity: 0.6;
+      }
+
+      .palette {
+        position: fixed;
+        top: max(0.75rem, env(safe-area-inset-top));
+        left: 50%;
+        z-index: 10;
+        display: flex;
+        align-items: center;
+        gap: 0.9rem;
+        padding: 0.45rem 0.55rem 0.45rem 1rem;
+        border: 1px solid rgb(255 255 255 / 0.12);
+        border-radius: 999px;
+        background: rgb(24 24 27 / 0.72);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        box-shadow: 0 10px 30px rgb(0 0 0 / 0.45);
+        transform: translateX(-50%);
+      }
+
+      .palette__label {
+        font-size: 0.68rem;
+        font-weight: 600;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        white-space: nowrap;
+        opacity: 0.65;
+      }
+
+      .palette__swatches {
+        display: flex;
+        gap: 0.6rem;
+      }
+
+      .palette__separator {
+        width: 1px;
+        height: 1.5rem;
+        background: rgb(255 255 255 / 0.15);
+      }
+
+      .palette__number {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+      }
+
+      .palette__number-label {
+        font-size: 0.68rem;
+        font-weight: 600;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        white-space: nowrap;
+        opacity: 0.65;
+      }
+
+      .palette__number input[type='range'] {
+        width: 7rem;
+        accent-color: #ffffff;
+        cursor: pointer;
+      }
+
+      .palette__number output {
+        min-width: 1.6ch;
+        font-variant-numeric: tabular-nums;
+        font-weight: 700;
+        color: #ffffff;
+        text-align: center;
+      }
+
+      .swatch {
+        width: 1.75rem;
+        height: 1.75rem;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        background: var(--swatch);
+        box-shadow:
+          inset 0 0 0 1px rgb(255 255 255 / 0.22),
+          0 2px 6px rgb(0 0 0 / 0.45);
+        cursor: pointer;
+        transition:
+          transform 120ms ease,
+          box-shadow 120ms ease;
+      }
+
+      .swatch:hover {
+        transform: scale(1.08);
+      }
+
+      .swatch[aria-pressed='true'] {
+        box-shadow:
+          inset 0 0 0 1px rgb(255 255 255 / 0.22),
+          0 0 0 2px #fff,
+          0 2px 6px rgb(0 0 0 / 0.45);
+      }
+
+      .swatch:focus-visible {
+        outline: 2px solid #fff;
+        outline-offset: 2px;
+      }
+
+      @media (max-width: 640px) {
+        .palette {
+          gap: 0.6rem;
+          padding: 0.45rem;
+        }
+
+        .palette__label,
+        .palette__number-label {
+          display: none;
+        }
+
+        .palette__number input[type='range'] {
+          width: 5.5rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <aside class="palette" role="toolbar" aria-label="Cor e numeral">
+      <span class="palette__label">Cor</span>
+      <div class="palette__swatches">
+        <button
+          type="button"
+          class="swatch"
+          data-color="#e6060a"
+          style="--swatch: #e6060a"
+          aria-label="Vermelho"
+          aria-pressed="true"
+        ></button>
+        <button
+          type="button"
+          class="swatch"
+          data-color="#018a2f"
+          style="--swatch: #018a2f"
+          aria-label="Verde"
+          aria-pressed="false"
+        ></button>
+        <button
+          type="button"
+          class="swatch"
+          data-color="#f87201"
+          style="--swatch: #f87201"
+          aria-label="Laranja"
+          aria-pressed="false"
+        ></button>
+        <button
+          type="button"
+          class="swatch"
+          data-color="#0041ae"
+          style="--swatch: #0041ae"
+          aria-label="Azul"
+          aria-pressed="false"
+        ></button>
+      </div>
+
+      <span class="palette__separator" aria-hidden="true"></span>
+
+      <label class="palette__number">
+        <span class="palette__number-label">Numeral</span>
+        <input
+          id="numeral"
+          type="range"
+          min="1"
+          max="20"
+          step="1"
+          value="20"
+        />
+        <output for="numeral">20</output>
+      </label>
+    </aside>
+
+    <figure>
+      <div class="frame">
+        <div
+          class="card"
+          id="card-gemini"
+          role="img"
+          aria-label="Carta desenhada pelo Gemini"
+        ></div>
+      </div>
+      <figcaption>Gemini</figcaption>
+    </figure>
+
+    <figure>
+      <div class="frame">
+        <div
+          class="card"
+          id="card-gpt"
+          role="img"
+          aria-label="Carta desenhada pelo GPT"
+        ></div>
+      </div>
+      <figcaption>GPT</figcaption>
+    </figure>
+
+    <script type="module">
+      import geminiSvg from './public/img/card-gemini.svg?raw';
+      import gptSvg from './public/img/card-gpt.svg?raw';
+
+      // Todos os tons de vermelho usados nas cartas, em minúsculas.
+      const RED_TONES = /#(?:dc0606|d90102|dc080b|d90408|cf0005)\b/gi;
+
+      // As duas cartas repetem ids (ex.: cardShadow); prefixar evita colisão
+      // quando os SVGs são embutidos no mesmo documento.
+      function namespaceIds(markup, prefix) {
+        const ids = [...markup.matchAll(/\sid="([^"]+)"/g)].map(
+          (match) => match[1],
+        );
+
+        return ids.reduce(
+          (result, id) =>
+            result
+              .replaceAll(`id="${id}"`, `id="${prefix}${id}"`)
+              .replaceAll(`url(#${id})`, `url(#${prefix}${id})`)
+              .replaceAll(`href="#${id}"`, `href="#${prefix}${id}"`),
+          markup,
+        );
+      }
+
+      function toCurrentColor(markup, prefix) {
+        const cleaned = markup
+          .replace(/^<\?xml[^>]*\?>\s*/i, '')
+          .replace(RED_TONES, 'currentColor');
+
+        return namespaceIds(cleaned, prefix);
+      }
+
+      document.getElementById('card-gemini').innerHTML = toCurrentColor(
+        geminiSvg,
+        'gemini-',
+      );
+      document.getElementById('card-gpt').innerHTML = toCurrentColor(
+        gptSvg,
+        'gpt-',
+      );
+
+      const root = document.documentElement;
+      const swatches = [...document.querySelectorAll('.swatch')];
+
+      for (const swatch of swatches) {
+        swatch.addEventListener('click', () => {
+          root.style.setProperty('--ink', swatch.dataset.color);
+
+          for (const other of swatches) {
+            other.setAttribute('aria-pressed', String(other === swatch));
+          }
+        });
+      }
+
+      // Abre já em uma cor: cards-preview.html?cor=018a2f
+      const requested = new URLSearchParams(location.search).get('cor');
+      const initial =
+        swatches.find((swatch) => swatch.dataset.color === `#${requested}`) ??
+        swatches[0];
+
+      initial.click();
+
+      const numeralInput = document.getElementById('numeral');
+      const numeralOutput = numeralInput
+        .closest('.palette__number')
+        .querySelector('output');
+      const numeralTexts = [
+        ...document.querySelectorAll('.card text.numeral-value'),
+      ];
+      const numeralUses = [...document.querySelectorAll('.card use')];
+
+      function syncNumeral() {
+        numeralOutput.textContent = numeralInput.value;
+
+        for (const text of numeralTexts) {
+          text.textContent = numeralInput.value;
+        }
+
+        // O tracking negativo só faz sentido entre dois algarismos; em
+        // números de um dígito volta ao espaçamento natural.
+        const singleDigit = numeralInput.value.length === 1;
+
+        for (const use of numeralUses) {
+          use.style.letterSpacing = singleDigit ? '0' : '';
+        }
+
+        // O detalhe do "R" circunscrito aparece apenas no valor 11.
+        const isEleven = numeralInput.value === '11';
+
+        for (const card of document.querySelectorAll('.card')) {
+          card.classList.toggle('is-eleven', isEleven);
+        }
+      }
+
+      numeralInput.addEventListener('input', syncNumeral);
+
+      // Abre já com um numeral: cards-preview.html?num=7
+      const requestedNumeral = new URLSearchParams(location.search).get('num');
+
+      if (requestedNumeral !== null) {
+        numeralInput.value = requestedNumeral;
+      }
+
+      syncNumeral();
+    </script>
+  </body>
+</html>
